@@ -78,6 +78,74 @@ public class RepositoryTests
     }
 
     [Test]
+    public async Task RepositoryAggregatesSupportEveryNumericSelectorType()
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        context.AddRange(
+            new Item { Id = 1, Value = 10, Total = 3_000_000_000, Weight = 1.5f, Ratio = 0.25, Price = 2.50m, Optional = 4, OptionalPrice = 1.25m },
+            new Item { Id = 2, Value = 20, Total = 1_000_000_000, Weight = 2.5f, Ratio = 0.75, Price = 7.50m, Optional = null, OptionalPrice = null });
+        await context.SaveChangesAsync();
+        ReadDataRepository<Item, int> repository = new(context);
+
+        // Act
+        long longSum = await repository.SumAsync(x => x.Total);
+        double longAverage = await repository.AverageAsync(x => x.Total);
+        float floatSum = await repository.SumAsync(x => x.Weight);
+        float floatAverage = await repository.AverageAsync(x => x.Weight);
+        double doubleSum = await repository.SumAsync(x => x.Ratio);
+        double doubleAverage = await repository.AverageAsync(x => x.Ratio);
+        decimal decimalSum = await repository.SumAsync(x => x.Price);
+        decimal decimalAverage = await repository.AverageAsync(x => x.Price);
+        int? nullableIntSum = await repository.SumAsync(x => x.Optional);
+        double? nullableIntAverage = await repository.AverageAsync(x => x.Optional);
+        decimal? nullableDecimalSum = await repository.SumAsync(x => x.OptionalPrice);
+        decimal? nullableDecimalAverage = await repository.AverageAsync(x => x.OptionalPrice);
+        long? nullableLongSum = await repository.SumAsync(x => (long?)x.Optional);
+        double? nullableDoubleAverage = await repository.AverageAsync(x => (double?)x.Optional);
+        float? nullableFloatSum = await repository.SumAsync(x => (float?)x.Optional);
+
+        // Assert
+        await Assert.That(longSum).IsEqualTo(4_000_000_000L);
+        await Assert.That(longAverage).IsEqualTo(2_000_000_000d);
+        await Assert.That(floatSum).IsEqualTo(4f);
+        await Assert.That(floatAverage).IsEqualTo(2f);
+        await Assert.That(doubleSum).IsEqualTo(1d);
+        await Assert.That(doubleAverage).IsEqualTo(0.5d);
+        await Assert.That(decimalSum).IsEqualTo(10m);
+        await Assert.That(decimalAverage).IsEqualTo(5m);
+        await Assert.That(nullableIntSum).IsEqualTo(4);
+        await Assert.That(nullableIntAverage).IsEqualTo(4d);
+        await Assert.That(nullableDecimalSum).IsEqualTo(1.25m);
+        await Assert.That(nullableDecimalAverage).IsEqualTo(1.25m);
+        await Assert.That(nullableLongSum).IsEqualTo(4L);
+        await Assert.That(nullableDoubleAverage).IsEqualTo(4d);
+        await Assert.That(nullableFloatSum).IsEqualTo(4f);
+    }
+
+    [Test]
+    public async Task RepositoryLongCountAndAllEvaluateTheWholeSet()
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        context.AddRange(new Item { Id = 1, Value = 10 }, new Item { Id = 2, Value = 20 });
+        await context.SaveChangesAsync();
+        ReadDataRepository<Item, int> repository = new(context);
+
+        // Act
+        long count = await repository.LongCountAsync();
+        long filteredCount = await repository.LongCountAsync(x => x.Value > 10);
+        bool allPositive = await repository.AllAsync(x => x.Value > 0);
+        bool allLarge = await repository.AllAsync(x => x.Value > 10);
+
+        // Assert
+        await Assert.That(count).IsEqualTo(2L);
+        await Assert.That(filteredCount).IsEqualTo(1L);
+        await Assert.That(allPositive).IsTrue();
+        await Assert.That(allLarge).IsFalse();
+    }
+
+    [Test]
     public async Task EmptyQueriesReturnNullOrThrowAsAppropriate()
     {
         // Arrange
@@ -395,6 +463,12 @@ public class RepositoryTests
     {
         public int Id { get; set; }
         public int Value { get; set; }
+        public long Total { get; set; }
+        public float Weight { get; set; }
+        public double Ratio { get; set; }
+        public decimal Price { get; set; }
+        public int? Optional { get; set; }
+        public decimal? OptionalPrice { get; set; }
     }
 
     private sealed class TestContext(DbContextOptions<TestContext> options) : DataContext(options)

@@ -28,6 +28,9 @@ public interface IReadDataRepository<TEntity, TKey>
     /// <summary>Returns a composable query that needs no EF Core extension methods.</summary>
     IRepositoryQuery<TEntity> Query();
 
+    /// <summary>Determines whether every entity satisfies the predicate.</summary>
+    Task<bool> AllAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
+
     /// <summary>Calculates the average of the selected integer values.</summary>
     Task<double> AverageAsync(Expression<Func<TEntity, int>> selector, CancellationToken cancellationToken = default);
 
@@ -39,6 +42,12 @@ public interface IReadDataRepository<TEntity, TKey>
 
     /// <summary>Counts entities matching the query.</summary>
     Task<int> CountAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Counts entities matching the query as a 64-bit value.</summary>
+    Task<long> LongCountAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Counts entities matching the predicate as a 64-bit value.</summary>
+    Task<long> LongCountAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
 
     /// <summary>Returns the first matching entity, or throws if none exists.</summary>
     Task<TEntity> FirstAsync(CancellationToken cancellationToken = default);
@@ -92,6 +101,60 @@ public interface IReadDataRepository<TEntity, TKey>
 
     /// <summary>Calculates the sum of the selected integer values.</summary>
     Task<int> SumAsync(Expression<Func<TEntity, int>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<long> SumAsync(Expression<Func<TEntity, long>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<double> AverageAsync(Expression<Func<TEntity, long>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<float> SumAsync(Expression<Func<TEntity, float>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<float> AverageAsync(Expression<Func<TEntity, float>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<double> SumAsync(Expression<Func<TEntity, double>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<double> AverageAsync(Expression<Func<TEntity, double>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<decimal> SumAsync(Expression<Func<TEntity, decimal>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<decimal> AverageAsync(Expression<Func<TEntity, decimal>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<int?> SumAsync(Expression<Func<TEntity, int?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<double?> AverageAsync(Expression<Func<TEntity, int?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<long?> SumAsync(Expression<Func<TEntity, long?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<double?> AverageAsync(Expression<Func<TEntity, long?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<float?> SumAsync(Expression<Func<TEntity, float?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<float?> AverageAsync(Expression<Func<TEntity, float?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<double?> SumAsync(Expression<Func<TEntity, double?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<double?> AverageAsync(Expression<Func<TEntity, double?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the sum of the selected values.</summary>
+    Task<decimal?> SumAsync(Expression<Func<TEntity, decimal?>> selector, CancellationToken cancellationToken = default);
+
+    /// <summary>Calculates the average of the selected values.</summary>
+    Task<decimal?> AverageAsync(Expression<Func<TEntity, decimal?>> selector, CancellationToken cancellationToken = default);
 
     /// <summary>Executes the query and returns its entities in an array.</summary>
     Task<TEntity[]> ToArrayAsync(CancellationToken cancellationToken = default);

@@ -197,6 +197,132 @@ public class ReadDataRepository<TEntity, TKey> : IReadDataRepository<TEntity, TK
     }
 
     /// <inheritdoc />
+    public Task<long> SumAsync(Expression<Func<TEntity, long>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double> AverageAsync(Expression<Func<TEntity, long>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<float> SumAsync(Expression<Func<TEntity, float>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<float> AverageAsync(Expression<Func<TEntity, float>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double> SumAsync(Expression<Func<TEntity, double>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double> AverageAsync(Expression<Func<TEntity, double>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<decimal> SumAsync(Expression<Func<TEntity, decimal>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<decimal> AverageAsync(Expression<Func<TEntity, decimal>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<int?> SumAsync(Expression<Func<TEntity, int?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double?> AverageAsync(Expression<Func<TEntity, int?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<long?> SumAsync(Expression<Func<TEntity, long?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double?> AverageAsync(Expression<Func<TEntity, long?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<float?> SumAsync(Expression<Func<TEntity, float?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<float?> AverageAsync(Expression<Func<TEntity, float?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double?> SumAsync(Expression<Func<TEntity, double?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<double?> AverageAsync(Expression<Func<TEntity, double?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<decimal?> SumAsync(Expression<Func<TEntity, decimal?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().SumAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<decimal?> AverageAsync(Expression<Func<TEntity, decimal?>> selector, CancellationToken cancellationToken = default)
+    {
+        return Query().AverageAsync(selector, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> AllAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        return Query().AllAsync(predicate, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<long> LongCountAsync(CancellationToken cancellationToken = default)
+    {
+        return Query().LongCountAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<long> LongCountAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        return Query().LongCountAsync(predicate, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<TEntity[]> ToArrayAsync(CancellationToken cancellationToken = default)
     {
         return Query().ToArrayAsync(cancellationToken);
