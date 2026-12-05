@@ -151,6 +151,6 @@ Database execution uses asynchronous methods; synchronous execution methods such
 
 ## Building and testing
 
-Install a compatible .NET 11 SDK, then run `dotnet build DataRepositoryCore.sln` and `dotnet test DataRepositoryCore.sln` from the repository root.
+Install a compatible .NET 11 SDK, then run `dotnet build DataRepositoryCore.slnx` and `dotnet test DataRepositoryCore.slnx` from the repository root.
 
 To verify the generated NuGet packages from an isolated consumer, run `pwsh -NoProfile -File PackageSmokeTest/run.ps1` (requires PowerShell 7 and access to the configured NuGet feeds). The script packs both libraries, checks their README and XML documentation, and restores and runs a sample against the freshly built packages. The consumer is created under the repository's ignored `obj/PackageSmokeTest/` directory, so it inherits repository NuGet configuration. The script prints the artifact directory for inspection.
