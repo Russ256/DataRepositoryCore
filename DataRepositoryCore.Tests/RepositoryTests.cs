@@ -1,11 +1,13 @@
 namespace DataRepositoryCore;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 public class RepositoryTests
 {
@@ -220,6 +222,104 @@ public class RepositoryTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task AddAndDeleteRejectNullEntityWhateverTheLogLevel(bool traceEnabled)
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        RecordingLogger<DataRepository<Item, int>> logger = new(traceEnabled);
+        DataRepository<Item, int> repository = new(context, logger);
+
+        // Act
+        ArgumentNullException? addError = await Assert.That(() => repository.Add(null!)).Throws<ArgumentNullException>();
+        ArgumentNullException? deleteError = await Assert.That(() => repository.Delete(null!)).Throws<ArgumentNullException>();
+
+        // Assert
+        await Assert.That(addError!.ParamName).IsEqualTo("entity");
+        await Assert.That(deleteError!.ParamName).IsEqualTo("entity");
+        await Assert.That(logger.Messages.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task TraceLoggingRecordsEntityIdsForWrites()
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        RecordingLogger<DataRepository<Item, int>> logger = new(true);
+        DataRepository<Item, int> repository = new(context, logger);
+        Item item = new() { Id = 7, Value = 10 };
+
+        // Act
+        repository.Add(item);
+        await context.SaveChangesAsync();
+        await repository.FindAsync(7);
+        repository.Delete(item);
+
+        // Assert
+        await Assert.That(logger.Messages).Contains("Adding entity id 7");
+        await Assert.That(logger.Messages).Contains("Finding entity id 7");
+        await Assert.That(logger.Messages).Contains("Deleting entity id 7");
+    }
+
+    [Test]
+    public async Task DisabledTraceLoggingRecordsNothing()
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        RecordingLogger<DataRepository<Item, int>> logger = new(false);
+        DataRepository<Item, int> repository = new(context, logger);
+
+        // Act
+        repository.Add(new Item { Id = 1, Value = 10 });
+        await context.SaveChangesAsync();
+        await repository.ToListAsync();
+
+        // Assert
+        await Assert.That(logger.Messages.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task DeleteDetachedEntityRemovesItWhenSaved()
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        context.Add(new Item { Id = 1, Value = 10 });
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        ReadDataRepository<Item, int> reader = new(context);
+        DataRepository<Item, int> repository = new(context);
+        Item detached = await reader.SingleAsync();
+
+        // Act
+        repository.Delete(detached);
+        EntityState deleteState = context.Entry(detached).State;
+        await context.SaveChangesAsync();
+        bool any = await reader.AnyAsync();
+
+        // Assert
+        await Assert.That(deleteState).IsEqualTo(EntityState.Deleted);
+        await Assert.That(any).IsFalse();
+    }
+
+    [Test]
+    public async Task DeleteDetachedCopyThrowsWhenAnotherInstanceIsTracked()
+    {
+        // Arrange
+        await using TestContext context = CreateContext();
+        context.Add(new Item { Id = 1, Value = 10 });
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        DataRepository<Item, int> repository = new(context);
+        Item tracked = await repository.SingleAsync();
+        Item copy = new() { Id = tracked.Id, Value = tracked.Value };
+
+        // Act and assert
+        await Assert.That(() => repository.Delete(copy)).Throws<InvalidOperationException>();
+        await Assert.That(context.Entry(tracked).State).IsEqualTo(EntityState.Unchanged);
+    }
+
+    [Test]
     public async Task RegistersRepositoriesAsScopedServices()
     {
         // Arrange
@@ -244,6 +344,53 @@ public class RepositoryTests
         await Assert.That(ReferenceEquals(read, otherScopeRead)).IsFalse();
     }
 
+    [Test]
+    public async Task AddDataRepositoriesTwiceRegistersEachRepositoryOnce()
+    {
+        // Arrange
+        ServiceCollection services = new();
+
+        // Act
+        services.AddDataRepositories();
+        services.AddDataRepositories();
+        int writeRegistrations = services.Count(descriptor => descriptor.ServiceType == typeof(IDataRepository<,>));
+        int readRegistrations = services.Count(descriptor => descriptor.ServiceType == typeof(IReadDataRepository<,>));
+
+        // Assert
+        await Assert.That(writeRegistrations).IsEqualTo(1);
+        await Assert.That(readRegistrations).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task AddDataRepositoriesKeepsExistingRegistrations()
+    {
+        // Arrange
+        ServiceCollection services = new();
+        services.AddScoped(typeof(IReadDataRepository<,>), typeof(CustomReadRepository<,>));
+        services.AddScoped<IDataContext>(_ => CreateContext());
+
+        // Act
+        services.AddDataRepositories();
+        using ServiceProvider provider = services.BuildServiceProvider();
+        using IServiceScope scope = provider.CreateScope();
+        IReadDataRepository<Item, int> read = scope.ServiceProvider.GetRequiredService<IReadDataRepository<Item, int>>();
+        IDataRepository<Item, int> write = scope.ServiceProvider.GetRequiredService<IDataRepository<Item, int>>();
+
+        // Assert
+        await Assert.That(read).IsTypeOf<CustomReadRepository<Item, int>>();
+        await Assert.That(write).IsTypeOf<DataRepository<Item, int>>();
+    }
+
+    [Test]
+    public async Task AddDataRepositoriesRejectsNullServices()
+    {
+        // Act
+        ArgumentNullException? error = await Assert.That(() => ServicesExtension.AddDataRepositories(null!)).Throws<ArgumentNullException>();
+
+        // Assert
+        await Assert.That(error!.ParamName).IsEqualTo("services");
+    }
+
     public sealed class Item : IEntity<int>
     {
         public int Id { get; set; }
@@ -253,5 +400,29 @@ public class RepositoryTests
     private sealed class TestContext(DbContextOptions<TestContext> options) : DataContext(options)
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<Item>();
+    }
+
+    private sealed class CustomReadRepository<TEntity, TKey>(IDataContext dataContext)
+        : ReadDataRepository<TEntity, TKey>(dataContext)
+        where TEntity : class, IEntity<TKey>
+    {
+    }
+
+    private sealed class RecordingLogger<TCategory>(bool traceEnabled) : ILogger<TCategory>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => traceEnabled || logLevel > LogLevel.Trace;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (IsEnabled(logLevel))
+            {
+                Messages.Add(formatter(state, exception));
+            }
+        }
     }
 }

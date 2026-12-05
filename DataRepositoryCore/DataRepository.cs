@@ -2,6 +2,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +20,8 @@ public class DataRepository<TEntity, TKey>(IDataContext dataContext, ILogger<Dat
     /// <inheritdoc />
     public void Add(TEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         if (Logger is not null && Logger.IsEnabled(LogLevel.Trace))
         {
             Logger.LogTrace("Adding entity id {EntityId}", entity.Id);
@@ -41,6 +44,8 @@ public class DataRepository<TEntity, TKey>(IDataContext dataContext, ILogger<Dat
     /// <inheritdoc />
     public void Delete(TEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         if (Logger is not null && Logger.IsEnabled(LogLevel.Trace))
         {
             Logger.LogTrace("Deleting entity id {EntityId}", entity.Id);

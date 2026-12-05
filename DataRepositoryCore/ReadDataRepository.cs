@@ -155,21 +155,9 @@ public class ReadDataRepository<TEntity, TKey> : IReadDataRepository<TEntity, TK
     }
 
     /// <inheritdoc />
-    public Task<TEntity> MaxAsync(CancellationToken cancellationToken = default)
-    {
-        return Query().MaxAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
     public Task<TResult> MaxAsync<TResult>(Expression<Func<TEntity, TResult>> selector, CancellationToken cancellationToken = default)
     {
         return Query().MaxAsync(selector, cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public Task<TEntity> MinAsync(CancellationToken cancellationToken = default)
-    {
-        return Query().MinAsync(cancellationToken);
     }
 
     /// <inheritdoc />
