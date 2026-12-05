@@ -39,4 +39,15 @@ foreach ($project in @('DataRepositoryCore.Abstractions', 'DataRepositoryCore'))
     if ((Get-Content $hashPath -Raw).Trim() -ne $hash) { throw "The consumer did not restore the freshly built $project package." }
 }
 Invoke-DotNet run --project $consumerProject --no-restore "-p:ConsumerTargetFramework=$framework" "-p:RepositoryPackageVersion=$packageVersion" "-p:EntityFrameworkVersion=$entityFrameworkVersion"
+# A consumer that references only the abstractions package must restore without EF Core and still compile.
+$abstractionsConsumer = Join-Path $runRoot 'abstractions-consumer'
+New-Item -ItemType Directory -Path $abstractionsConsumer | Out-Null
+$abstractionsSource = Join-Path $PSScriptRoot 'AbstractionsConsumer'
+Copy-Item (Join-Path $abstractionsSource 'AbstractionsConsumer.csproj'), (Join-Path $abstractionsSource 'Program.cs') -Destination $abstractionsConsumer
+$abstractionsProject = Join-Path $abstractionsConsumer 'AbstractionsConsumer.csproj'
+Invoke-DotNet restore $abstractionsProject --packages $packages "-p:ConsumerTargetFramework=$framework" "-p:RepositoryPackageVersion=$packageVersion" "-p:RestoreAdditionalProjectSources=$feed"
+$assets = Get-Content (Join-Path $abstractionsConsumer 'obj/project.assets.json') -Raw | ConvertFrom-Json
+$efLibraries = @($assets.libraries.PSObject.Properties.Name | Where-Object { $_ -like 'Microsoft.EntityFrameworkCore*' })
+if ($efLibraries.Count -gt 0) { throw "The abstractions package brought in EF Core: $($efLibraries -join ', ')" }
+Invoke-DotNet build $abstractionsProject --no-restore "-p:ConsumerTargetFramework=$framework" "-p:RepositoryPackageVersion=$packageVersion"
 Write-Host "Package smoke test passed. Artifacts: $runRoot"

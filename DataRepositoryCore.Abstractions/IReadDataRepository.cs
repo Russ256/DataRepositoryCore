@@ -72,17 +72,11 @@ public interface IReadDataRepository<TEntity, TKey>
     /// <remarks>The default EF Core implementation can load navigations for a detached entity without attaching it. The repository context must still be usable.</remarks>
     Task LoadReferenceAsync<TProperty>(TEntity entity, Expression<Func<TEntity, TProperty?>> propertyExpression, CancellationToken cancellationToken = default) where TProperty : class;
 
-    /// <summary>Returns the maximum entity or selected value in the query.</summary>
+    /// <summary>Returns the maximum selected value in the query.</summary>
     Task<TResult> MaxAsync<TResult>(Expression<Func<TEntity, TResult>> selector, CancellationToken cancellationToken = default);
 
-    /// <summary>Returns the maximum entity or selected value in the query.</summary>
-    Task<TEntity> MaxAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>Returns the minimum entity or selected value in the query.</summary>
+    /// <summary>Returns the minimum selected value in the query.</summary>
     Task<TResult> MinAsync<TResult>(Expression<Func<TEntity, TResult>> selector, CancellationToken cancellationToken = default);
-
-    /// <summary>Returns the minimum entity or selected value in the query.</summary>
-    Task<TEntity> MinAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Returns the only matching entity, or throws if there is not exactly one.</summary>
     Task<TEntity> SingleAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
