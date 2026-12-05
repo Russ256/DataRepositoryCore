@@ -6,15 +6,15 @@
 - `DataRepositoryCore/` implements EF Core repositories, the data context, and dependency injection registration.
 - `DataRepositoryCore.Tests/` contains TUnit tests using EF Core's in-memory and SQLite providers. Add tests alongside `RepositoryTests.cs` or in appropriately named test classes.
 - `PackageSmokeTest/` contains an isolated package consumer and a PowerShell script that builds and verifies both NuGet packages.
-- `Directory.Build.props` holds shared framework, nullable, packaging, and compiler settings. The solution is `DataRepositoryCore.sln`.
+- `Directory.Build.props` holds shared framework, nullable, packaging, and compiler settings. The solution is `DataRepositoryCore.slnx`.
 
 ## Build, Test, and Development Commands
 
-The solution targets `net11.0` and currently uses an EF Core 11 release candidate; install a compatible .NET SDK.
+The solution targets `net11.0` and uses EF Core 11.0.0; install a compatible .NET SDK.
 
-- `dotnet restore DataRepositoryCore.sln` restores dependencies.
-- `dotnet build DataRepositoryCore.sln` builds the projects; library builds also generate NuGet packages.
-- `dotnet test DataRepositoryCore.sln` builds and runs the test suite.
+- `dotnet restore DataRepositoryCore.slnx` restores dependencies.
+- `dotnet build DataRepositoryCore.slnx` builds the projects; library builds also generate NuGet packages.
+- `dotnet test DataRepositoryCore.slnx` builds and runs the test suite.
 - `pwsh -NoProfile -File PackageSmokeTest/run.ps1` checks package contents and runs an isolated consumer; it requires PowerShell 7 and access to the configured NuGet feeds.
 
 This repository is a library, so there is no standalone application to run. Consumers supply an EF Core context and register repositories with `AddDataRepositories()`.
@@ -31,7 +31,7 @@ This repository is a library, so there is no standalone application to run. Cons
 
 - Use TUnit `[Test]` methods and descriptive PascalCase test names describing the behavior under test. 
 - Use a unique in-memory database per test to keep tests isolated. 
-- Cover observable repository behavior, including tracking differences between read and write repositories, and run `dotnet test DataRepositoryCore.sln` before submitting changes. 
+- Cover observable repository behavior, including tracking differences between read and write repositories, and run `dotnet test DataRepositoryCore.slnx` before submitting changes. 
 - No coverage threshold is configured. 
 - The in-memory provider does not establish behavior specific to a relational database.
 - Use a separate in-memory SQLite connection per test for relational query and persistence behavior; keep the connection open for the lifetime of the test database.
