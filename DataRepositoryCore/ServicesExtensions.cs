@@ -22,4 +22,21 @@ public static class ServicesExtension
 
         return services;
     }
+
+    /// <summary>
+    /// Adds generic repositories and resolves <see cref="IDataContext" /> from the registered <typeparamref name="TContext" />,
+    /// so repositories and code that injects <typeparamref name="TContext" /> share one context instance in each scope.
+    /// </summary>
+    /// <typeparam name="TContext">The context type, registered separately, for example with <c>AddDbContext&lt;TContext&gt;</c>.</typeparam>
+    /// <param name="services">The collection to which scoped repositories are added.</param>
+    /// <returns>The same service collection.</returns>
+    /// <remarks>An existing <see cref="IDataContext" /> registration is kept.</remarks>
+    public static IServiceCollection AddDataRepositories<TContext>(this IServiceCollection services)
+        where TContext : class, IDataContext
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.TryAddScoped<IDataContext>(provider => provider.GetRequiredService<TContext>());
+
+        return services.AddDataRepositories();
+    }
 }

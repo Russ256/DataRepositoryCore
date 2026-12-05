@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 ServiceCollection services = new();
-services.AddDbContext<IDataContext, ConsumerContext>(options =>
+services.AddDbContext<ConsumerContext>(options =>
     options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
-services.AddDataRepositories();
+services.AddDataRepositories<ConsumerContext>();
 await using ServiceProvider provider = services.BuildServiceProvider();
 await using AsyncServiceScope scope = provider.CreateAsyncScope();
 IDataRepository<Customer, int> repository = scope.ServiceProvider.GetRequiredService<IDataRepository<Customer, int>>();

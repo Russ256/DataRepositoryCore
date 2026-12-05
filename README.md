@@ -24,7 +24,7 @@ public sealed class AppDataContext(DbContextOptions<AppDataContext> options)
 }
 ```
 
-Register the context as `IDataContext` and add the repositories. For example, with the `Microsoft.EntityFrameworkCore.SqlServer` provider:
+Register the context and add the repositories. For example, with the `Microsoft.EntityFrameworkCore.SqlServer` provider:
 
 ```csharp
 using DataRepositoryCore;
@@ -34,12 +34,16 @@ using Microsoft.Extensions.DependencyInjection;
 IServiceCollection services = new ServiceCollection();
 string connectionString = "<your SQL Server connection string>";
 
-services.AddDbContext<IDataContext, AppDataContext>(options =>
+services.AddDbContext<AppDataContext>(options =>
     options.UseSqlServer(connectionString));
-services.AddDataRepositories();
+services.AddDataRepositories<AppDataContext>();
 ```
 
-Replace the placeholder with configuration appropriate for your application. Register the context and repositories in the same dependency injection scope so they share the context. Repositories are registered as scoped services.
+`AddDataRepositories<AppDataContext>()` registers `IDataContext` to resolve the `AppDataContext` already in the container, so repositories, services that inject `IDataContext`, and code that injects `AppDataContext` directly (such as migrations or ASP.NET Core Identity) all share one context per scope and save each other's changes. An `IDataContext` registration you add yourself is kept.
+
+`services.AddDbContext<IDataContext, AppDataContext>(...)` followed by `services.AddDataRepositories()` also shares one context, because EF Core forwards `AppDataContext` to the `IDataContext` registration. Avoid registering the context twice, such as `AddDbContext<AppDataContext>` together with `AddDbContext<IDataContext, AppDataContext>` or `AddScoped<IDataContext, AppDataContext>()`: each scope then creates two separate contexts, and changes made through the repositories are not saved by code that calls `SaveChangesAsync` on the other one.
+
+Replace the placeholder with configuration appropriate for your application. Resolve the context and repositories from the same dependency injection scope so they share the context. Repositories are registered as scoped services, and calling `AddDataRepositories` more than once is safe.
 
 ## Reading and writing
 
